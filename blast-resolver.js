@@ -5,10 +5,11 @@ const CARDINAL_OFFSETS = [
   [0, 1],
 ];
 
-export function resolveBlast({ grid, origin }) {
+export function resolveBlast({ grid, origin, player }) {
   const nextGrid = grid.map((row) => row.slice());
   let destroyedWalls = 0;
   let destroyedSlimes = 0;
+  let playerHit = false;
 
   const blastTiles = [
     [origin.row, origin.column],
@@ -18,6 +19,10 @@ export function resolveBlast({ grid, origin }) {
   for (const [row, column] of blastTiles) {
     if (row < 0 || row >= nextGrid.length || column < 0 || column >= nextGrid[0].length) {
       continue;
+    }
+
+    if (player && player.row === row && player.column === column) {
+      playerHit = true;
     }
 
     const tile = nextGrid[row][column];
@@ -32,7 +37,7 @@ export function resolveBlast({ grid, origin }) {
 
   return {
     nextGrid,
-    playerHit: false,
+    playerHit,
     destroyedWalls,
     destroyedSlimes,
     destroyedCount: destroyedWalls + destroyedSlimes,

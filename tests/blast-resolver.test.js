@@ -244,7 +244,7 @@ describe("resolveBlast", () => {
     assert.equal(destroyedSlimes, 0);
   });
 
-  it("reports playerHit as false in this slice", () => {
+  it("reports playerHit as false when no player is provided", () => {
     const grid = makeGrid([
       "...",
       "...",
@@ -255,5 +255,78 @@ describe("resolveBlast", () => {
       origin: { row: 1, column: 1 },
     });
     assert.equal(playerHit, false);
+  });
+
+  it("reports playerHit when the player is on the bomb origin tile", () => {
+    const grid = makeGrid([
+      "...",
+      "...",
+      "...",
+    ]);
+    const { playerHit } = resolveBlast({
+      grid,
+      origin: { row: 1, column: 1 },
+      player: { row: 1, column: 1 },
+    });
+    assert.equal(playerHit, true);
+  });
+
+  it("reports playerHit when the player is at any cardinal neighbor of the bomb", () => {
+    const grid = makeGrid([
+      "...",
+      "...",
+      "...",
+    ]);
+    const origin = { row: 1, column: 1 };
+    const neighbors = [
+      { row: 0, column: 1 },
+      { row: 2, column: 1 },
+      { row: 1, column: 0 },
+      { row: 1, column: 2 },
+    ];
+    for (const player of neighbors) {
+      const { playerHit } = resolveBlast({ grid, origin, player });
+      assert.equal(playerHit, true, `expected hit at ${JSON.stringify(player)}`);
+    }
+  });
+
+  it("reports playerHit as false when the player is on a diagonal tile", () => {
+    const grid = makeGrid([
+      "...",
+      "...",
+      "...",
+    ]);
+    const origin = { row: 1, column: 1 };
+    const diagonals = [
+      { row: 0, column: 0 },
+      { row: 0, column: 2 },
+      { row: 2, column: 0 },
+      { row: 2, column: 2 },
+    ];
+    for (const player of diagonals) {
+      const { playerHit } = resolveBlast({ grid, origin, player });
+      assert.equal(playerHit, false, `expected miss at ${JSON.stringify(player)}`);
+    }
+  });
+
+  it("reports playerHit as false when the player is two tiles away in a cardinal direction", () => {
+    const grid = makeGrid([
+      ".....",
+      ".....",
+      ".....",
+      ".....",
+      ".....",
+    ]);
+    const origin = { row: 2, column: 2 };
+    const farTiles = [
+      { row: 0, column: 2 },
+      { row: 4, column: 2 },
+      { row: 2, column: 0 },
+      { row: 2, column: 4 },
+    ];
+    for (const player of farTiles) {
+      const { playerHit } = resolveBlast({ grid, origin, player });
+      assert.equal(playerHit, false, `expected miss at ${JSON.stringify(player)}`);
+    }
   });
 });

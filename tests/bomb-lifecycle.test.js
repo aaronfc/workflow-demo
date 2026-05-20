@@ -90,14 +90,21 @@ describe("advanceFuse", () => {
       "....".split(""),
       "....".split(""),
     ];
-    const state = makeState({ grid, bomb: { row: 2, column: 1, fuse: 1 } });
+    const state = makeState({
+      grid,
+      player: { row: 3, column: 3 },
+      bomb: { row: 2, column: 1, fuse: 1 },
+    });
     const next = advanceFuse(state);
     assert.equal(next.grid[1][1], ".");
     assert.equal(next.message, "The blast cracks open the wall.");
   });
 
   it("reports a harmless explosion when nothing is destroyed", () => {
-    const state = makeState({ bomb: { row: 1, column: 1, fuse: 1 } });
+    const state = makeState({
+      player: { row: 3, column: 3 },
+      bomb: { row: 1, column: 1, fuse: 1 },
+    });
     const next = advanceFuse(state);
     assert.equal(next.message, "The bomb explodes harmlessly.");
   });
@@ -109,7 +116,11 @@ describe("advanceFuse", () => {
       ".S..".split(""),
       "....".split(""),
     ];
-    const state = makeState({ grid, bomb: { row: 1, column: 1, fuse: 1 } });
+    const state = makeState({
+      grid,
+      player: { row: 3, column: 3 },
+      bomb: { row: 1, column: 1, fuse: 1 },
+    });
     const next = advanceFuse(state);
     assert.equal(next.grid[2][1], ".");
     assert.equal(next.message, "The blast clears the slimes.");
@@ -122,11 +133,68 @@ describe("advanceFuse", () => {
       "S...".split(""),
       "....".split(""),
     ];
-    const state = makeState({ grid, bomb: { row: 1, column: 0, fuse: 1 } });
+    const state = makeState({
+      grid,
+      player: { row: 3, column: 3 },
+      bomb: { row: 1, column: 0, fuse: 1 },
+    });
     const next = advanceFuse(state);
     assert.equal(next.grid[1][1], ".");
     assert.equal(next.grid[2][0], ".");
     assert.equal(next.message, "The blast cracks the wall and clears the slimes.");
+  });
+
+  it("decrements health by 1 when the player is caught in the blast", () => {
+    const state = makeState({
+      health: 3,
+      player: { row: 1, column: 2 },
+      bomb: { row: 1, column: 1, fuse: 1 },
+    });
+    const next = advanceFuse(state);
+    assert.equal(next.health, 2);
+    assert.equal(next.status, "playing");
+    assert.equal(next.message, "The blast catches you.");
+  });
+
+  it("leaves health unchanged when the player is outside the blast", () => {
+    const state = makeState({
+      health: 3,
+      player: { row: 3, column: 3 },
+      bomb: { row: 0, column: 0, fuse: 1 },
+    });
+    const next = advanceFuse(state);
+    assert.equal(next.health, 3);
+    assert.equal(next.status, "playing");
+  });
+
+  it("sets status to lost when the blast brings health to zero", () => {
+    const state = makeState({
+      health: 1,
+      player: { row: 1, column: 1 },
+      bomb: { row: 1, column: 1, fuse: 1 },
+    });
+    const next = advanceFuse(state);
+    assert.equal(next.health, 0);
+    assert.equal(next.status, "lost");
+    assert.equal(next.message, "You collapsed in the dungeon. Reset to try again.");
+  });
+
+  it("combines player hit and wall destruction messages", () => {
+    const grid = [
+      "....".split(""),
+      ".X..".split(""),
+      "....".split(""),
+      "....".split(""),
+    ];
+    const state = makeState({
+      health: 3,
+      grid,
+      player: { row: 2, column: 1 },
+      bomb: { row: 2, column: 1, fuse: 1 },
+    });
+    const next = advanceFuse(state);
+    assert.equal(next.health, 2);
+    assert.equal(next.message, "The blast catches you and cracks the wall.");
   });
 });
 

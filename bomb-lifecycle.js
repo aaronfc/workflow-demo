@@ -40,27 +40,57 @@ export function advanceFuse(state) {
 }
 
 function detonate(state) {
-  const { nextGrid, destroyedWalls, destroyedSlimes } = resolveBlast({
+  const result = resolveBlast({
     grid: state.grid,
     origin: { row: state.bomb.row, column: state.bomb.column },
+    player: { row: state.player.row, column: state.player.column },
   });
+
+  let nextHealth = state.health;
+  let nextStatus = state.status;
+
+  if (result.playerHit) {
+    nextHealth = state.health - 1;
+    if (nextHealth <= 0) {
+      nextStatus = "lost";
+    }
+  }
 
   return {
     ...state,
-    grid: nextGrid,
+    grid: result.nextGrid,
     bomb: null,
-    message: detonationMessage(destroyedWalls, destroyedSlimes),
+    health: nextHealth,
+    status: nextStatus,
+    message: detonationMessage(result, nextStatus),
   };
 }
 
-function detonationMessage(destroyedWalls, destroyedSlimes) {
-  if (destroyedWalls > 0 && destroyedSlimes > 0) {
+function detonationMessage(result, status) {
+  if (status === "lost") {
+    return "You collapsed in the dungeon. Reset to try again.";
+  }
+
+  if (result.playerHit) {
+    if (result.destroyedWalls > 0 && result.destroyedSlimes > 0) {
+      return "The blast catches you, cracks the wall, and clears the slimes.";
+    }
+    if (result.destroyedWalls > 0) {
+      return "The blast catches you and cracks the wall.";
+    }
+    if (result.destroyedSlimes > 0) {
+      return "The blast catches you and clears the slimes.";
+    }
+    return "The blast catches you.";
+  }
+
+  if (result.destroyedWalls > 0 && result.destroyedSlimes > 0) {
     return "The blast cracks the wall and clears the slimes.";
   }
-  if (destroyedWalls > 0) {
+  if (result.destroyedWalls > 0) {
     return "The blast cracks open the wall.";
   }
-  if (destroyedSlimes > 0) {
+  if (result.destroyedSlimes > 0) {
     return "The blast clears the slimes.";
   }
   return "The bomb explodes harmlessly.";
