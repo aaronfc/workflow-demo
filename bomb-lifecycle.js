@@ -40,22 +40,30 @@ export function advanceFuse(state) {
 }
 
 function detonate(state) {
-  const { nextGrid, destroyedCount } = resolveBlast({
+  const { nextGrid, destroyedWalls, destroyedSlimes } = resolveBlast({
     grid: state.grid,
     origin: { row: state.bomb.row, column: state.bomb.column },
   });
-
-  const message =
-    destroyedCount > 0
-      ? "The blast cracks open the wall."
-      : "The bomb explodes harmlessly.";
 
   return {
     ...state,
     grid: nextGrid,
     bomb: null,
-    message,
+    message: detonationMessage(destroyedWalls, destroyedSlimes),
   };
+}
+
+function detonationMessage(destroyedWalls, destroyedSlimes) {
+  if (destroyedWalls > 0 && destroyedSlimes > 0) {
+    return "The blast cracks the wall and clears the slimes.";
+  }
+  if (destroyedWalls > 0) {
+    return "The blast cracks open the wall.";
+  }
+  if (destroyedSlimes > 0) {
+    return "The blast clears the slimes.";
+  }
+  return "The bomb explodes harmlessly.";
 }
 
 export function isBombBlocking(state, row, column) {

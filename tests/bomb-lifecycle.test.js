@@ -101,6 +101,33 @@ describe("advanceFuse", () => {
     const next = advanceFuse(state);
     assert.equal(next.message, "The bomb explodes harmlessly.");
   });
+
+  it("destroys slimes in the blast region on detonation", () => {
+    const grid = [
+      "....".split(""),
+      "....".split(""),
+      ".S..".split(""),
+      "....".split(""),
+    ];
+    const state = makeState({ grid, bomb: { row: 1, column: 1, fuse: 1 } });
+    const next = advanceFuse(state);
+    assert.equal(next.grid[2][1], ".");
+    assert.equal(next.message, "The blast clears the slimes.");
+  });
+
+  it("reports both walls and slimes when both are destroyed", () => {
+    const grid = [
+      "....".split(""),
+      ".X..".split(""),
+      "S...".split(""),
+      "....".split(""),
+    ];
+    const state = makeState({ grid, bomb: { row: 1, column: 0, fuse: 1 } });
+    const next = advanceFuse(state);
+    assert.equal(next.grid[1][1], ".");
+    assert.equal(next.grid[2][0], ".");
+    assert.equal(next.message, "The blast cracks the wall and clears the slimes.");
+  });
 });
 
 describe("isBombBlocking", () => {
