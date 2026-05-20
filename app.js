@@ -1,3 +1,9 @@
+import {
+  placeBomb,
+  advanceFuse,
+  isBombBlocking,
+} from "./bomb-lifecycle.js";
+
 const levelRows = [
   "############",
   "#@..X...E..#",
@@ -58,6 +64,7 @@ function createInitialState() {
   return {
     grid,
     player,
+    bomb: null,
     hasKey: false,
     health: 3,
     moves: 0,
@@ -91,6 +98,12 @@ function movePlayer(rowDelta, columnDelta) {
   const nextColumn = state.player.column + columnDelta;
   const targetTile = tileAt(nextRow, nextColumn);
 
+  if (isBombBlocking(state, nextRow, nextColumn)) {
+    state.message = "The bomb blocks the way.";
+    render();
+    return;
+  }
+
   if (isBlocked(targetTile)) {
     state.message = targetTile === "X" ? "The cracked wall will not move." : "Stone blocks the way.";
     render();
@@ -101,6 +114,18 @@ function movePlayer(rowDelta, columnDelta) {
   state.player.column = nextColumn;
   state.moves += 1;
   resolveTile(targetTile, nextRow, nextColumn);
+
+  state = advanceFuse(state);
+
+  render();
+}
+
+function dropBomb() {
+  if (state.status !== "playing") {
+    return;
+  }
+
+  state = placeBomb(state);
   render();
 }
 
@@ -146,7 +171,27 @@ function render() {
     .flatMap((row, rowIndex) => {
       return row.map((cell, columnIndex) => {
         const hasPlayer = state.player.row === rowIndex && state.player.column === columnIndex;
-        const tile = hasPlayer ? { type: "player", label: "@", name: "player" } : tileInfo[cell];
+        const hasBomb = state.bomb && state.bomb.row === rowIndex && state.bomb.column === columnIndex;
+
+        let tile;
+        if (hasPlayer && hasBomb) {
+          tile = {
+            type: "player-bomb",
+            label: `@${state.bomb.fuse}`,
+            name: `player standing on bomb (fuse ${state.bomb.fuse})`,
+          };
+        } else if (hasPlayer) {
+          tile = { type: "player", label: "@", name: "player" };
+        } else if (hasBomb) {
+          tile = {
+            type: "bomb",
+            label: String(state.bomb.fuse),
+            name: `bomb (fuse ${state.bomb.fuse})`,
+          };
+        } else {
+          tile = tileInfo[cell];
+        }
+
         return `
           <div class="tile tile-${tile.type}" aria-label="Row ${rowIndex + 1}, column ${columnIndex + 1}: ${tile.name}">
             ${tile.label}
@@ -163,6 +208,12 @@ function resetGame() {
 }
 
 window.addEventListener("keydown", (event) => {
+  if (event.key === "b" || event.key === "B") {
+    event.preventDefault();
+    dropBomb();
+    return;
+  }
+
   const move = keyMoves[event.key];
   if (!move) {
     return;

@@ -183,6 +183,21 @@ body[data-status="lost"] .status-bar span:first-child strong {
   transform: scale(1.04);
 }
 
+.tile-bomb {
+  background: #1f1a14;
+  border-color: #f2b84b;
+  color: #f2b84b;
+  font-size: 1.2rem;
+}
+
+.tile-player-bomb {
+  background: #e84f3d;
+  border-color: #f2b84b;
+  color: #fff5ed;
+  font-size: 0.85rem;
+  transform: scale(1.04);
+}
+
 .side-panel {
   display: grid;
   gap: 14px;
@@ -250,6 +265,23 @@ body[data-status="lost"] .status-bar span:first-child strong {
 
 .legend-slime {
   background: #7c54c9;
+}
+
+.legend-bomb {
+  background: #1f1a14;
+  color: #f2b84b;
+  border: 1px solid #f2b84b;
+}
+
+kbd {
+  display: inline-block;
+  background: #1f1a14;
+  border: 1px solid #6b5c4c;
+  border-radius: 4px;
+  padding: 0 6px;
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.85em;
+  color: #f8f1df;
 }
 
 .controls {
