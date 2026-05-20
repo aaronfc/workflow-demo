@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Skeleton Dungeon Demo</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="game-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">SDD demo baseline</p>
+          <h1>Skeleton Dungeon</h1>
+          <p class="objective">Find the key, then reach the exit.</p>
+        </div>
+        <div class="status-bar" aria-label="Game summary">
+          <span><strong id="status-value">Playing</strong> state</span>
+          <span><strong id="health-value">3</strong> health</span>
+          <span><strong id="key-value">No</strong> key</span>
+          <span><strong id="move-value">0</strong> moves</span>
+        </div>
+      </header>
+
+      <section class="board-panel" aria-label="Dungeon">
+        <div class="grid" id="grid"></div>
+      </section>
+
+      <aside class="side-panel">
+        <section class="readout" aria-live="polite">
+          <h2>Run Log</h2>
+          <p id="message">Use the controls to explore the dungeon.</p>
+        </section>
+
+        <section class="legend" aria-label="Legend">
+          <h2>Legend</h2>
+          <div><span class="legend-token legend-player">@</span> Player</div>
+          <div><span class="legend-token legend-key">K</span> Key</div>
+          <div><span class="legend-token legend-exit">E</span> Exit</div>
+          <div><span class="legend-token legend-cracked">X</span> Cracked wall</div>
+          <div><span class="legend-token legend-slime">S</span> Slime</div>
+        </section>
+
+        <section class="controls" aria-label="Movement controls">
+          <button data-move="-1,0" type="button">N</button>
+          <button data-move="0,-1" type="button">W</button>
+          <button data-move="1,0" type="button">S</button>
+          <button data-move="0,1" type="button">E</button>
+        </section>
+
+        <button class="reset-button" data-reset type="button">Reset run</button>
+      </aside>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
