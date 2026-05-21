@@ -12,12 +12,13 @@
         <div>
           <p class="eyebrow">SDD demo baseline</p>
           <h1>Skeleton Dungeon</h1>
-          <p class="objective">Find the key, then reach the exit.</p>
+          <p class="objective">Find the key, then reach the exit. Press <kbd>B</kbd> to drop a bomb.</p>
         </div>
         <div class="status-bar" aria-label="Game summary">
           <span><strong id="status-value">Playing</strong> state</span>
           <span><strong id="health-value">3</strong> health</span>
           <span><strong id="key-value">No</strong> key</span>
+          <span><strong id="bomb-value">Yes</strong> bomb</span>
           <span><strong id="move-value">0</strong> moves</span>
         </div>
       </header>
@@ -39,6 +40,7 @@
           <div><span class="legend-token legend-exit">E</span> Exit</div>
           <div><span class="legend-token legend-cracked">X</span> Cracked wall</div>
           <div><span class="legend-token legend-slime">S</span> Slime</div>
+          <div><span class="legend-token legend-bomb">*</span> Bomb</div>
         </section>
 
         <section class="controls" aria-label="Movement controls">

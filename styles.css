@@ -176,6 +176,23 @@ body[data-status="lost"] .status-bar span:first-child strong {
   color: #f2ebff;
 }
 
+.tile-bomb {
+  background: #2a1410;
+  border-color: #ff6a3d;
+  color: #ffd27a;
+  box-shadow: inset 0 0 0 2px rgba(255, 106, 61, 0.55);
+  animation: bomb-pulse 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes bomb-pulse {
+  from {
+    box-shadow: inset 0 0 0 2px rgba(255, 106, 61, 0.35);
+  }
+  to {
+    box-shadow: inset 0 0 0 2px rgba(255, 106, 61, 0.85);
+  }
+}
+
 .tile-player {
   background: #e84f3d;
   border-color: #ffd7cd;
@@ -250,6 +267,12 @@ body[data-status="lost"] .status-bar span:first-child strong {
 
 .legend-slime {
   background: #7c54c9;
+}
+
+.legend-bomb {
+  background: #2a1410;
+  color: #ffd27a;
+  border: 1px solid #ff6a3d;
 }
 
 .controls {
