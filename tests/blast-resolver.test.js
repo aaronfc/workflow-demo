@@ -45,6 +45,87 @@ test("blast does not destroy cracked walls outside the radius-1 cross", () => {
   ]));
 });
 
+test("blast destroys a slime in the blast radius", () => {
+  const before = grid([
+    "...",
+    "SXS",
+    "...",
+  ]);
+  // Bomb at (1,1) — center X plus the two adjacent S tiles all blow up.
+  const { grid: after } = resolveBlast(before, { row: 1, column: 1 });
+  assert.deepEqual(after, grid([
+    "...",
+    "...",
+    "...",
+  ]));
+});
+
+test("blast leaves slimes outside the cross alone", () => {
+  const before = grid([
+    "S.S",
+    ".X.",
+    "S.S",
+  ]);
+  const { grid: after } = resolveBlast(before, { row: 1, column: 1 });
+  assert.deepEqual(after, grid([
+    "S.S",
+    "...",
+    "S.S",
+  ]));
+});
+
+test("blast reports playerHit=true when the player stands in a blast cell", () => {
+  const before = grid([
+    "...",
+    ".X.",
+    "...",
+  ]);
+  const { playerHit } = resolveBlast(
+    before,
+    { row: 1, column: 1 },
+    { row: 1, column: 1 },
+  );
+  assert.equal(playerHit, true);
+});
+
+test("blast reports playerHit=true when the player is on the cardinal edge of the blast", () => {
+  const before = grid([
+    "...",
+    ".X.",
+    "...",
+  ]);
+  const { playerHit } = resolveBlast(
+    before,
+    { row: 1, column: 1 },
+    { row: 0, column: 1 },
+  );
+  assert.equal(playerHit, true);
+});
+
+test("blast reports playerHit=false when the player is outside the blast", () => {
+  const before = grid([
+    "....",
+    ".X..",
+    "....",
+  ]);
+  const { playerHit } = resolveBlast(
+    before,
+    { row: 1, column: 1 },
+    { row: 1, column: 3 },
+  );
+  assert.equal(playerHit, false);
+});
+
+test("blast reports playerHit=false when no player position is supplied", () => {
+  const before = grid([
+    "...",
+    ".X.",
+    "...",
+  ]);
+  const { playerHit } = resolveBlast(before, { row: 1, column: 1 });
+  assert.equal(playerHit, false);
+});
+
 test("key and exit tiles in the blast are unchanged", () => {
   const before = grid([
     ".K.",
