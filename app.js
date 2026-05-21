@@ -58,6 +58,7 @@ function createInitialState() {
   return {
     grid,
     player,
+    bomb: null,
     hasKey: false,
     health: 3,
     moves: 0,
@@ -82,6 +83,13 @@ function isBlocked(tile) {
   return tile === "#" || tile === "X";
 }
 
+function isBlockedAt(row, column) {
+  if (isBlocked(tileAt(row, column))) {
+    return true;
+  }
+  return BombLifecycle.isBombBlocking(state, row, column);
+}
+
 function movePlayer(rowDelta, columnDelta) {
   if (state.status !== "playing") {
     return;
@@ -91,8 +99,14 @@ function movePlayer(rowDelta, columnDelta) {
   const nextColumn = state.player.column + columnDelta;
   const targetTile = tileAt(nextRow, nextColumn);
 
-  if (isBlocked(targetTile)) {
-    state.message = targetTile === "X" ? "The cracked wall will not move." : "Stone blocks the way.";
+  if (isBlockedAt(nextRow, nextColumn)) {
+    if (targetTile === "X") {
+      state.message = "The cracked wall will not move.";
+    } else if (targetTile === "#") {
+      state.message = "Stone blocks the way.";
+    } else {
+      state.message = "Your bomb blocks the way.";
+    }
     render();
     return;
   }
@@ -101,6 +115,38 @@ function movePlayer(rowDelta, columnDelta) {
   state.player.column = nextColumn;
   state.moves += 1;
   resolveTile(targetTile, nextRow, nextColumn);
+
+  if (state.status === "playing") {
+    tickBomb();
+  }
+
+  render();
+}
+
+function tickBomb() {
+  const { state: nextState, detonated } = BombLifecycle.advanceFuse(state);
+  state = nextState;
+  if (!detonated) {
+    return;
+  }
+  const origin = { row: state.bomb.row, column: state.bomb.column };
+  const { grid: nextGrid } = BlastResolver.resolveBlast(state.grid, origin);
+  state.grid = nextGrid;
+  state.bomb = null;
+  state.message = "Boom! The blast clears the dust.";
+}
+
+function dropBomb() {
+  if (state.status !== "playing") {
+    return;
+  }
+  if (!BombLifecycle.canPlaceBomb(state)) {
+    state.message = "You already have a bomb out.";
+    render();
+    return;
+  }
+  state = BombLifecycle.placeBomb(state);
+  state.message = "Bomb placed. Step away.";
   render();
 }
 
@@ -145,8 +191,7 @@ function render() {
   gridEl.innerHTML = state.grid
     .flatMap((row, rowIndex) => {
       return row.map((cell, columnIndex) => {
-        const hasPlayer = state.player.row === rowIndex && state.player.column === columnIndex;
-        const tile = hasPlayer ? { type: "player", label: "@", name: "player" } : tileInfo[cell];
+        const tile = tileForCell(rowIndex, columnIndex, cell);
         return `
           <div class="tile tile-${tile.type}" aria-label="Row ${rowIndex + 1}, column ${columnIndex + 1}: ${tile.name}">
             ${tile.label}
@@ -157,12 +202,42 @@ function render() {
     .join("");
 }
 
+function tileForCell(rowIndex, columnIndex, cell) {
+  const hasPlayer = state.player.row === rowIndex && state.player.column === columnIndex;
+  const hasBomb = state.bomb && state.bomb.row === rowIndex && state.bomb.column === columnIndex;
+
+  if (hasPlayer && hasBomb) {
+    return {
+      type: "player-bomb",
+      label: `@${state.bomb.fuse}`,
+      name: `player on bomb (fuse ${state.bomb.fuse})`,
+    };
+  }
+  if (hasBomb) {
+    return {
+      type: "bomb",
+      label: String(state.bomb.fuse),
+      name: `bomb (fuse ${state.bomb.fuse})`,
+    };
+  }
+  if (hasPlayer) {
+    return { type: "player", label: "@", name: "player" };
+  }
+  return tileInfo[cell];
+}
+
 function resetGame() {
   state = createInitialState();
   render();
 }
 
 window.addEventListener("keydown", (event) => {
+  if (event.key === "b" || event.key === "B") {
+    event.preventDefault();
+    dropBomb();
+    return;
+  }
+
   const move = keyMoves[event.key];
   if (!move) {
     return;
