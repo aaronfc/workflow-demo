@@ -116,7 +116,7 @@ function movePlayer(rowDelta, columnDelta) {
   state.moves += 1;
   resolveTile(targetTile, nextRow, nextColumn);
 
-  if (state.status === "playing") {
+  if (state.status !== "lost") {
     tickBomb();
   }
 
@@ -130,10 +130,25 @@ function tickBomb() {
     return;
   }
   const origin = { row: state.bomb.row, column: state.bomb.column };
-  const { grid: nextGrid } = BlastResolver.resolveBlast(state.grid, origin);
+  const { grid: nextGrid, playerHit } = BlastResolver.resolveBlast(
+    state.grid,
+    origin,
+    state.player,
+  );
   state.grid = nextGrid;
   state.bomb = null;
-  state.message = "Boom! The blast clears the dust.";
+
+  if (playerHit && state.status !== "won") {
+    state.health -= 1;
+    if (state.health <= 0) {
+      state.status = "lost";
+      state.message = "Your own bomb undoes you. Reset to try again.";
+    } else {
+      state.message = "Your bomb scorches you.";
+    }
+  } else if (state.status === "playing") {
+    state.message = "Boom! The blast clears the dust.";
+  }
 }
 
 function dropBomb() {
