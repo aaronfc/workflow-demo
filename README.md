@@ -11,11 +11,10 @@ dynamically.
 ## How to Play
 
 - Move with arrow keys, WASD, or the on-screen controls.
+- Press `B` to drop a bomb at your feet. It detonates after 2 more moves in a
+  cardinal-cross blast — clearing cracked walls (`X`) and slimes (`S`), but
+  hurting you if you're caught in it. Stone walls are immune. You always carry
+  one bomb, refilling the moment the last one blows.
 - Collect the key.
 - Reach the exit.
 - Avoid slimes.
-
-## Demo Baseline
-
-This is the starting point for the live demo. It intentionally does not include
-the bomb feature yet.

@@ -17,6 +17,7 @@ const tileInfo = {
   "K": { type: "key", label: "K", name: "key" },
   "E": { type: "exit", label: "E", name: "exit" },
   "S": { type: "slime", label: "S", name: "slime" },
+  "*": { type: "bomb", label: "*", name: "bomb" },
 };
 
 const keyMoves = {
@@ -34,6 +35,7 @@ const gridEl = document.querySelector("#grid");
 const statusEl = document.querySelector("#status-value");
 const healthEl = document.querySelector("#health-value");
 const keyEl = document.querySelector("#key-value");
+const bombEl = document.querySelector("#bomb-value");
 const movesEl = document.querySelector("#move-value");
 const messageEl = document.querySelector("#message");
 const controlsEl = document.querySelector(".controls");
@@ -61,6 +63,8 @@ function createInitialState() {
     hasKey: false,
     health: 3,
     moves: 0,
+    bombs: 1,
+    bomb: null,
     status: "playing",
     message: "Use the controls to explore the dungeon.",
   };
@@ -79,7 +83,7 @@ function setTile(row, column, value) {
 }
 
 function isBlocked(tile) {
-  return tile === "#" || tile === "X";
+  return tile === "#" || tile === "X" || tile === "*";
 }
 
 function movePlayer(rowDelta, columnDelta) {
@@ -92,7 +96,13 @@ function movePlayer(rowDelta, columnDelta) {
   const targetTile = tileAt(nextRow, nextColumn);
 
   if (isBlocked(targetTile)) {
-    state.message = targetTile === "X" ? "The cracked wall will not move." : "Stone blocks the way.";
+    if (targetTile === "X") {
+      state.message = "The cracked wall will not move.";
+    } else if (targetTile === "*") {
+      state.message = "The bomb is in the way. Go around.";
+    } else {
+      state.message = "Stone blocks the way.";
+    }
     render();
     return;
   }
@@ -101,7 +111,100 @@ function movePlayer(rowDelta, columnDelta) {
   state.player.column = nextColumn;
   state.moves += 1;
   resolveTile(targetTile, nextRow, nextColumn);
+
+  if (state.bomb && state.status === "playing") {
+    state.bomb.movesUntilBoom -= 1;
+    if (state.bomb.movesUntilBoom <= 0) {
+      detonate();
+    }
+  }
+
   render();
+}
+
+function placeBomb() {
+  if (state.status !== "playing") {
+    return;
+  }
+
+  if (state.bombs === 0) {
+    state.message = "No bomb ready — wait for the last one to blow.";
+    render();
+    return;
+  }
+
+  setTile(state.player.row, state.player.column, "*");
+  state.bomb = {
+    row: state.player.row,
+    column: state.player.column,
+    movesUntilBoom: 2,
+  };
+  state.bombs = 0;
+  state.moves += 1;
+  state.message = "You drop a bomb at your feet. Better keep moving.";
+  render();
+}
+
+function detonate() {
+  const { row, column } = state.bomb;
+  const blastTiles = [
+    [row, column],
+    [row - 1, column],
+    [row + 1, column],
+    [row, column - 1],
+    [row, column + 1],
+  ];
+
+  let playerHit = false;
+  let slimeKilled = false;
+  let wallBroken = false;
+
+  for (const [r, c] of blastTiles) {
+    if (!state.grid[r] || state.grid[r][c] === undefined) {
+      continue;
+    }
+
+    const tile = state.grid[r][c];
+
+    if (tile === "X") {
+      setTile(r, c, ".");
+      wallBroken = true;
+    } else if (tile === "S") {
+      setTile(r, c, ".");
+      slimeKilled = true;
+    }
+
+    if (state.player.row === r && state.player.column === c) {
+      playerHit = true;
+    }
+  }
+
+  setTile(state.bomb.row, state.bomb.column, ".");
+  state.bomb = null;
+  state.bombs = 1;
+
+  if (playerHit) {
+    state.health -= 1;
+    if (state.health <= 0) {
+      state.status = "lost";
+      state.message = "The blast caught you. Reset to try again.";
+      return;
+    }
+    state.message = "The blast caught you. You stagger but stand.";
+    return;
+  }
+
+  if (slimeKilled) {
+    state.message = "The blast vapourises a slime.";
+    return;
+  }
+
+  if (wallBroken) {
+    state.message = "A cracked wall crumbles.";
+    return;
+  }
+
+  state.message = "Bomb detonates harmlessly.";
 }
 
 function resolveTile(tile, row, column) {
@@ -138,6 +241,7 @@ function render() {
   statusEl.textContent = state.status === "playing" ? "Playing" : state.status === "won" ? "Escaped" : "Lost";
   healthEl.textContent = state.health;
   keyEl.textContent = state.hasKey ? "Yes" : "No";
+  bombEl.textContent = state.bombs ? "Yes" : "No";
   movesEl.textContent = state.moves;
   messageEl.textContent = state.message;
 
@@ -163,6 +267,12 @@ function resetGame() {
 }
 
 window.addEventListener("keydown", (event) => {
+  if (event.key === "b" || event.key === "B") {
+    event.preventDefault();
+    placeBomb();
+    return;
+  }
+
   const move = keyMoves[event.key];
   if (!move) {
     return;
